@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './live-integration',
+  testMatch: 'portfolio.spec.js',
   fullyParallel: false,
   reporter: 'list',
   timeout: 45_000,

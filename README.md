@@ -49,9 +49,9 @@ npm run test:e2e
 npm audit
 ```
 
-GitHub Actions runs regression tests, lint, production build, dependency audit, and Playwright browser tests on Node.js 22 and Chromium. `npm run test:e2e` uses deterministic synthetic API fixtures; it is not live integration coverage. `npm run test:e2e:integration` runs a separate no-mock browser suite against the React app, Express API, and disposable PostgreSQL. Its cross-repository Actions job is currently skipped until a fine-grained read-only token is configured as the frontend repository secret `PORTFOLIO_BACKEND_READ_TOKEN` (Contents: read, backend repository only). Do not paste tokens into chat or commit them. The backend repository separately runs real PostgreSQL API integration tests.
+GitHub Actions runs regression tests, lint, production build, dependency audit, and Playwright browser tests on Node.js 22 and Chromium. `npm run test:e2e` uses deterministic synthetic API fixtures; it is not live integration coverage. `npm run test:e2e:integration` runs a separate no-mock browser suite against the React app, Express API, and disposable PostgreSQL. Its workflow requires the fine-grained read-only frontend repository secret `PORTFOLIO_BACKEND_READ_TOKEN` (Contents: read, backend repository only). The secret is now configured; the live workflow run after this revision will provide the result. Do not paste tokens into chat or commit them. The backend repository separately runs real PostgreSQL API integration tests.
 
-Latest verified feature-branch results: **17/17 unit tests** and **3/3 fixture-based Playwright tests** passed; lint, production build, and audit passed with **0 vulnerabilities**. The live cross-repository browser suite is present but has not run because the backend checkout secret is not configured.
+Latest verified feature-branch results: **17/17 unit tests** and **3/3 fixture-based Playwright tests** passed; lint, production build, and audit passed with **0 vulnerabilities**. The live cross-repository suite now includes actual JWT expiration in a separate 5-second-token server phase; its execution result will be recorded after CI completes.
 
 ## Documentation and screenshots
 
@@ -63,7 +63,7 @@ Latest verified feature-branch results: **17/17 unit tests** and **3/3 fixture-b
 
 The companion backend contract documents roles, pagination, event filters, QR ticket reissue, assistance waitlisting, and the shared nested JSON error format.
 
-The live cross-repository CI job checks out the backend `feature/portfolio-demo` branch. After both implementation branches are merged or advanced, update the pinned backend ref in `.github/workflows/live-integration.yml` as part of the coordinated release review.
+The live cross-repository CI job checks out reviewed backend commit `d9167e653500882809ea51b7cc1caaf5e9234aa4` for reproducible integration tests. Update that pin only when reviewing a corresponding backend change.
 
 ## Privacy and limits
 

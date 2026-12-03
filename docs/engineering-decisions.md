@@ -11,7 +11,7 @@
 ## Known limitations
 
 - The current Playwright suite uses deterministic synthetic API fixtures; it does not claim live integration coverage.
-- A no-mock cross-repository live browser suite and disposable PostgreSQL workflow are implemented. GitHub skips the integration job until a fine-grained read-only Actions secret can check out the private backend. That secret is not configured, and Docker is unavailable locally, so the React-to-Express-to-PostgreSQL browser scenario remains unverified.
+- A no-mock cross-repository live browser suite and disposable PostgreSQL workflow are implemented. The required fine-grained read-only backend checkout secret is configured. Local Docker is unavailable, so only the disposable GitHub Actions service can run the full stack. The live browser result must be taken from the workflow run; fixture tests are not a substitute.
 - The camera scanner depends on browser camera permission and a localhost/HTTPS secure context.
 - The QR value is displayed only when created or reissued. If the user closes the tab before copying it, they must reissue it.
 - No account registration, password reset, token refresh/revocation, upload pipeline, or production deployment is included.

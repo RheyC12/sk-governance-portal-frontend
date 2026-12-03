@@ -33,18 +33,21 @@ async function submitApplication(page, email, statement) {
 }
 
 test('live API: dashboard, registry search/pagination, and youth role enforcement', async ({ page }) => {
-  await signIn(page, 'admin@example.test', 'Admin')
+  const adminToken = await signIn(page, 'admin@example.test', 'Admin')
   await expect(page.getByRole('heading', { name: 'Good morning' })).toBeVisible()
-  await expect(page.getByText('Registered youth')).toBeVisible()
+  const youthKpi = page.locator('section').filter({ has: page.getByText('Registered youth', { exact: true }) })
+  await expect(youthKpi.getByText('4', { exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Youth registry' }).click()
   await page.getByRole('textbox', { name: 'Search youth' }).fill('YTH-DEMO-001')
   await expect(page.getByText('Alex Demo')).toBeVisible()
   await expect(page.getByText('1 records')).toBeVisible()
 
-  const registry = await page.evaluate(async ({ apiUrl }) => {
-    const response = await fetch(`${apiUrl}/youth?page=2&pageSize=2&search=`)
+  const registry = await page.evaluate(async ({ apiUrl, adminToken }) => {
+    const response = await fetch(`${apiUrl}/youth?page=2&pageSize=2&search=`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    })
     return { status: response.status, body: await response.json() }
-  }, { apiUrl })
+  }, { apiUrl, adminToken })
   expect(registry.status).toBe(200)
   expect(registry.body.pagination.page).toBe(2)
   expect(registry.body.data.length).toBeGreaterThan(0)
@@ -56,7 +59,10 @@ test('live API: dashboard, registry search/pagination, and youth role enforcemen
     return response.status
   }, { apiUrl, token: youthToken })
   expect(forbidden).toBe(403)
-  await page.goto('/dashboard')
+  await page.evaluate(() => {
+    window.history.pushState({}, '', '/dashboard')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
   await expect(page).toHaveURL(/\/events$/)
   await signOut(page)
 })
@@ -64,8 +70,11 @@ test('live API: dashboard, registry search/pagination, and youth role enforcemen
 test('live API: registration, ticket reissue, invalidation, check-in replay, and logout', async ({ page }) => {
   await signIn(page, 'youth.one@example.test', 'Youth')
   await page.getByRole('link', { name: 'Events' }).click()
+  const eventCard = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Community Coding Workshop', exact: true }),
+  })
   const registrationPromise = page.waitForResponse((response) => /\/events\/demo-event-coding\/registrations$/.test(new URL(response.url()).pathname) && response.request().method() === 'POST')
-  await page.getByRole('button', { name: 'Register and get QR' }).click()
+  await eventCard.getByRole('button', { name: 'Register and get QR' }).click()
   const registrationResponse = await registrationPromise
   expect(registrationResponse.status()).toBe(201)
   const originalToken = (await registrationResponse.json()).data.ticketToken
@@ -73,7 +82,8 @@ test('live API: registration, ticket reissue, invalidation, check-in replay, and
   await expect(page.getByRole('img', { name: 'QR ticket for Community Coding Workshop' })).toBeVisible()
 
   const reissuePromise = page.waitForResponse((response) => response.url().includes('/ticket/reissue') && response.request().method() === 'POST')
-  await page.getByRole('button', { name: 'Recover', exact: true }).click()
+  const passShelf = page.locator('section').filter({ has: page.getByRole('heading', { name: 'My event passes' }) })
+  await passShelf.getByRole('button', { name: 'New QR', exact: true }).click()
   const reissueResponse = await reissuePromise
   expect(reissueResponse.status()).toBe(200)
   const replacementToken = (await reissueResponse.json()).data.ticketToken

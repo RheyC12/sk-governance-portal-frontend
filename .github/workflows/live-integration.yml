@@ -41,12 +41,15 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/checkout@v5
         with:
           repository: RheyC12/sk-governance-portal-backend
-          ref: feature/portfolio-demo
+          ref: d9167e653500882809ea51b7cc1caaf5e9234aa4
           path: backend
           token: ${{ secrets.PORTFOLIO_BACKEND_READ_TOKEN }}
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -84,7 +87,8 @@ jobs:
           JWT_EXPIRES_IN: 1h
           CORS_ORIGIN: http://localhost:5173
         run: |
-          npm start > ../api.log 2>&1 &
+          node src/server.js > ../api.log 2>&1 &
+          echo $! > ../api.pid
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:4000/api/health; then exit 0; fi
             sleep 1
@@ -98,5 +102,34 @@ jobs:
       - name: Exercise the live React to Express to PostgreSQL stack
         env:
           CI: 'true'
-          VITE_API_URL: http://localhost:4000/api
+          VITE_API_URL: http://127.0.0.1:4000/api
         run: npm run test:e2e:integration
+      - name: Restart API with isolated short JWT lifetime
+        working-directory: backend
+        env:
+          NODE_ENV: development
+          HOST: 127.0.0.1
+          PORT: 4000
+          DATABASE_URL: postgresql://portfolio:portfolio_local_only@localhost:5432/sk_governance_portfolio?schema=public
+          JWT_SECRET: integration-only-secret-not-used-outside-github-actions
+          JWT_EXPIRES_IN: 5s
+          CORS_ORIGIN: http://localhost:5173
+        run: |
+          kill "$(cat ../api.pid)"
+          for attempt in $(seq 1 20); do
+            if ! curl --fail --silent http://127.0.0.1:4000/api/health; then break; fi
+            sleep 0.25
+          done
+          node src/server.js >> ../api.log 2>&1 &
+          echo $! > ../api.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4000/api/health; then exit 0; fi
+            sleep 1
+          done
+          cat ../api.log
+          exit 1
+      - name: Verify actual JWT expiry in the browser
+        env:
+          CI: 'true'
+          VITE_API_URL: http://127.0.0.1:4000/api
+        run: npm run test:e2e:expiry
