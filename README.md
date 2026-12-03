@@ -6,7 +6,7 @@
 
 The original SK Sta. Rosa II Digital Youth & Governance System is a full-stack civic application designed to support 563 registered youth. It includes event registration, QR attendance, youth services, educational assistance, administrative dashboards, and budget transparency.
 
-This repository is a curated portfolio edition: selected frontend business-logic modules from the private operational application, with condensed regression tests. It does **not** include the full React interface, real user data, production service configuration, or access to the operational portal. The samples run offline and require no API keys or accounts.
+This repository is a curated portfolio edition: selected frontend business-logic modules from the private operational application, with reviewed regression tests. It does **not** include the full React interface, real user data, production service configuration, or access to the operational portal. The samples run offline and require no API keys or accounts.
 
 ## Original application stack
 
@@ -42,7 +42,7 @@ Prerequisite: Node.js 22 or newer. There are no external dependencies.
 npm test
 ```
 
-The curated suite contains 11 regression tests. See the Actions tab for remote CI results, when available.
+The curated suite contains 15 regression tests. See the Actions tab for remote CI results, when available.
 
 ## Scope and confidentiality
 
