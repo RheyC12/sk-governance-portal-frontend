@@ -4,9 +4,37 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "lint": "eslint .",
+    "test:e2e": "playwright test",
+    "test:e2e:integration": "playwright test --config=playwright.integration.config.js",
+    "test:e2e:expiry": "playwright test --config=playwright.expiry.config.js"
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "html5-qrcode": "^2.3.8",
+    "lucide-react": "^1.87.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "postcss": "^8.5.34",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^3.4.19",
+    "vite": "^8.4.1"
   }
 }
