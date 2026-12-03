@@ -1,0 +1,12 @@
+{
+  "name": "sk-governance-portal-frontend-samples",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
