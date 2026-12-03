@@ -40,7 +40,7 @@ test('live API: dashboard, registry search/pagination, and youth role enforcemen
   await page.getByRole('link', { name: 'Youth registry' }).click()
   await page.getByRole('textbox', { name: 'Search youth' }).fill('YTH-DEMO-001')
   await expect(page.getByText('Alex Demo')).toBeVisible()
-  await expect(page.getByText('1 records')).toBeVisible()
+  await expect(page.getByText('1 records', { exact: true })).toBeVisible()
 
   const registry = await page.evaluate(async ({ apiUrl, adminToken }) => {
     const response = await fetch(`${apiUrl}/youth?page=2&pageSize=2&search=`, {
