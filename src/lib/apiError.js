@@ -9,15 +9,17 @@
  * unchanged from what api.js constructed inline before.
  */
 export function buildApiError({ status, isJson, data }) {
+  const serverError = data?.error
   const message = isJson
-    ? (data?.error ?? `Request failed (${status})`)
+    ? (typeof serverError === 'object' ? (serverError?.message ?? `Request failed (${status})`) : (serverError ?? `Request failed (${status})`))
     : (status >= 500
         ? 'Server temporarily unavailable. Please try again.'
         : `Request failed (${status})`)
 
   const err = new Error(message)
   err.status  = status
-  err.details = data?.details
+  err.details = serverError?.details ?? data?.details
+  err.code = typeof serverError === 'object' ? serverError?.code : undefined
   // Full parsed error body, namespaced so it can never collide with
   // err.message/err.status/err.details above — lets a caller read an
   // endpoint-specific field (e.g. the existing referenceNumber a SKEA
