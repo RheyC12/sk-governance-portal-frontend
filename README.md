@@ -1,8 +1,10 @@
 # SK Governance Portal · Synthetic Portfolio Demo
 
+[![Frontend CI](https://github.com/RheyC12/sk-governance-portal-frontend/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/RheyC12/sk-governance-portal-frontend/actions/workflows/tests.yml)
+
 **Rhey Christian S. Verunque** · [Portfolio](https://rheyverunque-portfolio.vercel.app/) · [Backend API](https://github.com/RheyC12/sk-governance-portal-backend)
 
-A responsive civic governance dashboard built with React, Vite, Tailwind CSS, React Router, Recharts, and Lucide. It calls the companion Express API and displays only data returned by that API. Every seeded name, reference, account, statement, and event is fictional.
+A responsive civic governance dashboard built with React, Vite, Tailwind CSS, React Router, Recharts, and Lucide. It calls the companion Express API and displays only data returned by that API. This is a synthetic reconstruction of workflows from an operational civic governance application; it is independently implemented for a local portfolio demo and is not connected to the live system. Every seeded name, reference, account, statement, and event is fictional.
 
 > This is a local portfolio demonstration, not a live public service. Do not enter real personal information.
 
@@ -47,16 +49,19 @@ npm run test:e2e
 npm audit
 ```
 
-GitHub Actions runs the same checks on Node.js 22 and Chromium. The Node test runner preserves the original route-guard and API-error regression samples and adds coverage for nested backend error envelopes and the default local API URL. Playwright browser tests exercise admin and youth workflows against deterministic synthetic API fixture responses; the backend repository separately runs real PostgreSQL integration tests.
+GitHub Actions runs regression tests, lint, production build, dependency audit, and Playwright browser tests on Node.js 22 and Chromium. `npm run test:e2e` uses deterministic synthetic API fixtures; it is not live integration coverage. `npm run test:e2e:integration` runs a separate no-mock browser suite against the React app, Express API, and disposable PostgreSQL. Its cross-repository Actions job is currently skipped until a fine-grained read-only token is configured as the frontend repository secret `PORTFOLIO_BACKEND_READ_TOKEN` (Contents: read, backend repository only). Do not paste tokens into chat or commit them. The backend repository separately runs real PostgreSQL API integration tests.
 
 ## Documentation and screenshots
 
 - [Architecture and integration](docs/architecture.md)
 - [Engineering decisions and limitations](docs/engineering-decisions.md)
 - [Synthetic screenshots](docs/screenshots/README.md)
+- [Backend reliability case study](https://github.com/RheyC12/sk-governance-portal-backend/blob/main/docs/reliability-case-study.md)
 - [Backend API contract](https://github.com/RheyC12/sk-governance-portal-backend/blob/main/docs/api.md)
 
 The companion backend contract documents roles, pagination, event filters, QR ticket reissue, assistance waitlisting, and the shared nested JSON error format.
+
+The live cross-repository CI job checks out the backend `feature/portfolio-demo` branch. After both implementation branches are merged or advanced, update the pinned backend ref in `.github/workflows/live-integration.yml` as part of the coordinated release review.
 
 ## Privacy and limits
 

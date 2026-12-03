@@ -10,8 +10,8 @@
 
 ## Known limitations
 
-- The frontend currently has no browser automation suite. Unit-level API error, API URL, and role-guard tests run under Node's built-in test runner.
-- Live end-to-end usage needs the companion local PostgreSQL API to be running and seeded.
+- The current Playwright suite uses deterministic synthetic API fixtures; it does not claim live integration coverage.
+- A no-mock cross-repository live browser suite and disposable PostgreSQL workflow are implemented. GitHub skips the integration job until a fine-grained read-only Actions secret can check out the private backend. That secret is not configured, and Docker is unavailable locally, so the React-to-Express-to-PostgreSQL browser scenario remains unverified.
 - The camera scanner depends on browser camera permission and a localhost/HTTPS secure context.
 - The QR value is displayed only when created or reissued. If the user closes the tab before copying it, they must reissue it.
 - No account registration, password reset, token refresh/revocation, upload pipeline, or production deployment is included.

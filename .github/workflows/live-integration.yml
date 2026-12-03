@@ -1,0 +1,102 @@
+name: Live portfolio integration
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend-checkout-access:
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.access.outputs.available }}
+    steps:
+      - id: access
+        env:
+          BACKEND_READ_TOKEN: ${{ secrets.PORTFOLIO_BACKEND_READ_TOKEN }}
+        run: |
+          if [ -n "$BACKEND_READ_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Live integration not run: add a fine-grained, read-only backend checkout token as PORTFOLIO_BACKEND_READ_TOKEN."
+          fi
+  live-browser-integration:
+    needs: backend-checkout-access
+    if: needs.backend-checkout-access.outputs.available == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: portfolio
+          POSTGRES_PASSWORD: portfolio_local_only
+          POSTGRES_DB: sk_governance_portfolio
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: RheyC12/sk-governance-portal-backend
+          ref: feature/portfolio-demo
+          path: backend
+          token: ${{ secrets.PORTFOLIO_BACKEND_READ_TOKEN }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - name: Install backend
+        working-directory: backend
+        run: npm ci
+      - name: Validate isolated database and apply migrations
+        working-directory: backend
+        env:
+          NODE_ENV: development
+          DATABASE_URL: postgresql://portfolio:portfolio_local_only@localhost:5432/sk_governance_portfolio?schema=public
+        run: |
+          node scripts/assert-db.js migration
+          npx prisma generate
+          node scripts/assert-db.js migration
+          npx prisma migrate deploy
+      - name: Seed synthetic demo accounts
+        working-directory: backend
+        env:
+          NODE_ENV: development
+          DATABASE_URL: postgresql://portfolio:portfolio_local_only@localhost:5432/sk_governance_portfolio?schema=public
+        run: npm run db:seed
+      - name: Start local API
+        working-directory: backend
+        env:
+          NODE_ENV: development
+          HOST: 127.0.0.1
+          PORT: 4000
+          DATABASE_URL: postgresql://portfolio:portfolio_local_only@localhost:5432/sk_governance_portfolio?schema=public
+          JWT_SECRET: integration-only-secret-not-used-outside-github-actions
+          JWT_EXPIRES_IN: 1h
+          CORS_ORIGIN: http://localhost:5173
+        run: |
+          npm start > ../api.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4000/api/health; then exit 0; fi
+            sleep 1
+          done
+          cat ../api.log
+          exit 1
+      - name: Install frontend
+        run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Exercise the live React to Express to PostgreSQL stack
+        env:
+          CI: 'true'
+          VITE_API_URL: http://localhost:4000/api
+        run: npm run test:e2e:integration
