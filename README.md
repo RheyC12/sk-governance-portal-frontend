@@ -51,6 +51,8 @@ npm audit
 
 GitHub Actions runs regression tests, lint, production build, dependency audit, and Playwright browser tests on Node.js 22 and Chromium. `npm run test:e2e` uses deterministic synthetic API fixtures; it is not live integration coverage. `npm run test:e2e:integration` runs a separate no-mock browser suite against the React app, Express API, and disposable PostgreSQL. Its cross-repository Actions job is currently skipped until a fine-grained read-only token is configured as the frontend repository secret `PORTFOLIO_BACKEND_READ_TOKEN` (Contents: read, backend repository only). Do not paste tokens into chat or commit them. The backend repository separately runs real PostgreSQL API integration tests.
 
+Latest verified feature-branch results: **17/17 unit tests** and **3/3 fixture-based Playwright tests** passed; lint, production build, and audit passed with **0 vulnerabilities**. The live cross-repository browser suite is present but has not run because the backend checkout secret is not configured.
+
 ## Documentation and screenshots
 
 - [Architecture and integration](docs/architecture.md)
